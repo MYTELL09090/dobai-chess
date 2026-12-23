@@ -30,7 +30,14 @@ function startEngine(){
  child.stdout.on('data',chunk=>{
   if(engine!==child)return;buffer+=chunk.toString();let i;
   while((i=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,i).trim();buffer=buffer.slice(i+1);
-   if(line==='uciok'){send('setoption name Threads value 1');send('setoption name Hash value 32');send('isready')}
+  if(line==='uciok'){
+  send('setoption name Threads value 1');
+  send('setoption name Hash value 64');
+  send('setoption name Skill Level value 20');
+  send('setoption name UCI_LimitStrength value false');
+  send('isready');
+}
+32');send('isready')}
    else if(line==='readyok'){clearTimeout(startupTimer);ready=true;console.log('Moteur DobAI prêt');nextSearch()}
    else if(active&&line.startsWith('info ')){
     const m=line.match(/\bscore (cp|mate) (-?\d+)/);
@@ -51,7 +58,9 @@ function nextSearch(){
  const job=queue.splice(priority<0?0:priority,1)[0];active=job;
  const child=engine;job.timer=setTimeout(()=>stopEngine(child,'Délai du moteur dépassé'),15000);
  child.stdin.write('position fen '+job.fen+'\n');
- child.stdin.write(job.kind==='move'?'go depth 12\n':('go depth 12 movetime 900'+(job.played?' searchmoves '+job.played:'')+'\n'));
+ child.stdin.write(job.kind==='move'?'go movetime 1000\n':('go movetime 900'+(job.played?' searchmoves '+job.played:'')+'\n'));
+ searchmoves '+job.played:'')+'\n'));
+ searchmoves '+job.played:'')+'\n'));
 }
 function endpoint(kind){return(req,res)=>{
  const fen=req.query.fen;let g;
